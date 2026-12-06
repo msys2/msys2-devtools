@@ -67,10 +67,13 @@ def find_dbs(target_dir):
     return db_paths
 
 
-def get_dirs_to_prune(db_path):
-    """For every DB file we also have a sources directory"""
+def get_dirs_to_prune(db_path, target_dir):
+    """Include shared sources only when scanning the parent of the repo."""
 
     dir_ = os.path.dirname(db_path)
+    if os.path.samefile(dir_, target_dir):
+        return {dir_}
+
     sources = os.path.normpath(os.path.join(dir_, '..', 'sources'))
     assert os.path.exists(dir_)
     assert os.path.exists(sources)
@@ -90,18 +93,13 @@ def get_files_to_prune(target_dir, time_delta):
     newest_mtime = 0.0
     prune_mapping = {}
     for db_path in find_dbs(target_dir):
-        # Make sure we don't look at one repo alone, otherwise we might delete sources
-        # referenced from another repo
-        if os.path.samefile(os.path.dirname(db_path), target_dir):
-            raise SystemExit("Error: root dir is same as repo dir, move one level up at least")
-
         log("Found DB:", db_path)
         db_mtime = os.path.getmtime(db_path)
         if db_mtime > newest_mtime:
             newest_mtime = db_mtime
 
         patterns = get_safe_patterns_for_db(db_path)
-        for prune_dir in get_dirs_to_prune(db_path):
+        for prune_dir in get_dirs_to_prune(db_path, target_dir):
             if prune_dir not in prune_mapping:
                 log("Found prune location:", prune_dir)
                 prune_mapping[prune_dir] = set(patterns)
@@ -190,7 +188,7 @@ def get_files_to_prune(target_dir, time_delta):
 def main(argv):
     parser = argparse.ArgumentParser(
         description="List old packages to prune", allow_abbrev=False)
-    parser.add_argument("root", help="path to root dir")
+    parser.add_argument("root", help="repository directory, or a parent directory to also prune shared sources")
     parser.add_argument("--days", default=365 * 1.75, type=int,
                         help="days after which a package can be pruned")
 
