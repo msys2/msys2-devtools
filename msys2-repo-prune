@@ -40,7 +40,7 @@ def get_safe_patterns_for_db(db_path):
                 assert fnmatch.fnmatchcase(filename, "*.pkg.*")
                 filename += "*"
                 sourcename = get_value("%BASE%", get_value("%NAME%"))
-                sourcename += "-" + get_value("%VERSION%") + "*.src.*"
+                sourcename += "-" + get_value("%VERSION%") + ".src.*"
                 safe_patterns.add(filename)
                 safe_patterns.add(sourcename)
 
