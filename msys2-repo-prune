@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
 import os
-import re
 import sys
 import fnmatch
 import argparse
@@ -10,18 +9,11 @@ from datetime import datetime, timedelta
 from msys2_devtools.exttarfile import tarfile
 
 
-def get_safe_patterns_for_db(db_path):
-    """Returns a list of filename patterns that are 'referenced' by the DB
+def get_db_references(db_path):
+    """Return the binary filenames and source base/version keys referenced by the DB."""
 
-    Any files matching any of the patterns should not be deleted.
-    """
-
-    safe_patterns = {
-        "*.db.*",
-        "*.files.*",
-        "*.db",
-        "*.files",
-    }
+    binary_names = set()
+    source_keys = set()
 
     with tarfile.TarFile.open(db_path, mode='r') as tar:
         for info in tar.getmembers():
@@ -38,13 +30,12 @@ def get_safe_patterns_for_db(db_path):
 
                 filename = get_value("%FILENAME%")
                 assert fnmatch.fnmatchcase(filename, "*.pkg.*")
-                filename += "*"
-                sourcename = get_value("%BASE%", get_value("%NAME%"))
-                sourcename += "-" + get_value("%VERSION%") + ".src.*"
-                safe_patterns.add(filename)
-                safe_patterns.add(sourcename)
+                source_base = get_value("%BASE%", get_value("%NAME%"))
+                version = get_value("%VERSION%")
+                binary_names.add(filename)
+                source_keys.add(f"{source_base}-{version}")
 
-    return safe_patterns
+    return binary_names, source_keys
 
 
 def log(*message):
@@ -80,11 +71,17 @@ def get_dirs_to_prune(db_path, target_dir):
     return {dir_, sources}
 
 
-def fnmatch_filter_case_multi(names, patterns):
-    """Like fnmatch.filter() but case sensitive and supports multiple patterns"""
+def is_protected(entry, binary_names, source_keys):
+    """Check whether an entry is repo metadata or referenced by a DB."""
 
-    regex = re.compile('|'.join(fnmatch.translate(p) for p in patterns))
-    return [e for e in names if regex.match(e)]
+    if entry.endswith((".db", ".files")) or ".db." in entry or ".files." in entry:
+        return True
+
+    if entry.removesuffix(".sig") in binary_names:
+        return True
+
+    source_key, marker, _ = entry.rpartition(".src.")
+    return bool(marker) and source_key in source_keys
 
 
 def get_files_to_prune(target_dir, time_delta):
@@ -98,22 +95,20 @@ def get_files_to_prune(target_dir, time_delta):
         if db_mtime > newest_mtime:
             newest_mtime = db_mtime
 
-        patterns = get_safe_patterns_for_db(db_path)
+        binary_names, source_keys = get_db_references(db_path)
         for prune_dir in get_dirs_to_prune(db_path, target_dir):
             if prune_dir not in prune_mapping:
                 log("Found prune location:", prune_dir)
-                prune_mapping[prune_dir] = set(patterns)
-            else:
-                prune_mapping[prune_dir].update(patterns)
+                prune_mapping[prune_dir] = (set(), set())
+            protected_binaries, protected_sources = prune_mapping[prune_dir]
+            protected_binaries.update(binary_names)
+            protected_sources.update(source_keys)
 
     log("Searching...")
     ref_mtime = datetime.fromtimestamp(newest_mtime)
     paths_to_delete = set()
-    for prune_dir, safe_patterns in sorted(prune_mapping.items()):
+    for prune_dir, (binary_names, source_keys) in sorted(prune_mapping.items()):
         log("Dir:", prune_dir)
-
-        def get_entries_not_to_delete(entries):
-            return set(fnmatch_filter_case_multi(entries, safe_patterns))
 
         def group_by_package_name_and_ext(entries):
             groups = {}
@@ -159,7 +154,7 @@ def get_files_to_prune(target_dir, time_delta):
         # we group package by type and name and keep only one package per group around
         # that is older than the prune date
         entries = sorted(os.listdir(prune_dir))
-        not_to_delete = get_entries_not_to_delete(entries)
+        not_to_delete = {entry for entry in entries if is_protected(entry, binary_names, source_keys)}
 
         for group in group_by_package_name_and_ext(entries):
             paths_to_delete.update(group_get_paths_too_old(group, not_to_delete))
