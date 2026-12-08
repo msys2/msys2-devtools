@@ -133,24 +133,24 @@ def get_files_to_prune(target_dir, time_delta):
             path = os.path.join(prune_dir, entry)
             return datetime.fromtimestamp(os.path.getmtime(path))
 
-        def is_too_old(entry, factor=1):
-            dt = get_timestamp(entry)
+        def is_too_old(dt, factor=1):
             return dt <= ref_mtime and ref_mtime - dt > time_delta * factor
 
         def group_get_paths_too_old(group, not_to_delete):
             # For every group we keep one package that is older than the cut-off point
             # so that at the cut-off point all packages of the DB synced at the time still exist
-            group.sort(key=get_timestamp)
+            timestamps = {entry: get_timestamp(entry) for entry in group}
+            group.sort(key=timestamps.__getitem__)
             maybe_too_old = set()
             for i, e in enumerate(group):
-                if not is_too_old(e):
+                if not is_too_old(timestamps[e]):
                     maybe_too_old.update(group[:max(0, i-1)])
                     break
             else:
                 # XXX: In case a package got removed from the DB and all are too old we might still
                 # want to keep the last one since it might have been in the DB back then.
                 # We can't be sure though, so just keek it if it's not older than 4 * time_delta
-                if is_too_old(group[-1], 4):
+                if is_too_old(timestamps[group[-1]], 4):
                     maybe_too_old.update(group)
                 else:
                     maybe_too_old.update(group[:-1])
