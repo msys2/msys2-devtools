@@ -42,20 +42,13 @@ update_packages() {
     local srcpath="${1}"
     shift
 
-    # Skip embedded signatures for everything but msys
-    # https://github.com/msys2/msys2-devtools/issues/5
-    local repo_options=()
-    if [ "${repo}" = "msys" ]; then
-        repo_options=(--include-sigs)
-    fi
-
     local files=( $(find "${staging}/${path}" -name "*.pkg.tar.*" -not -name "*.sig") )
     if [ "${#files[@]}" -gt 0 ]
     then
         echo "==> ${path}"
 
         cp "${pub}/${path}/${repo}".{db,files}{,.tar.zst}{,.sig} "${staging}/${path}/"
-        repo-add "${repo_options[@]}" -n -p -s -v "${staging}/${path}/${repo}.db.tar.zst" "${files[@]}"
+        repo-add -n -p -s -v "${staging}/${path}/${repo}.db.tar.zst" "${files[@]}"
         zstd --quiet --test "${staging}/${path}/${repo}.db.tar.zst"
         zstd --quiet --test "${staging}/${path}/${repo}.files.tar.zst"
         gpg --verify "${staging}/${path}/${repo}.db.tar.zst.sig" "${staging}/${path}/${repo}.db.tar.zst"
