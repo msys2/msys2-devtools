@@ -5,7 +5,7 @@ import sys
 from datetime import datetime
 from collections import Counter
 from contextlib import nullcontext
-from typing import List, Tuple, Optional
+from typing import List, Tuple, Optional, TextIO
 from dataclasses import dataclass
 
 from tabulate import tabulate
@@ -102,7 +102,7 @@ def get_windows_edition(ua: UserAgent):
         assert 0, ua
 
 
-def get_ci_networks():
+def get_ci_networks() -> dict[str, IPSet]:
     session = requests_cache.CachedSession(
         'msys2-logstats-ci', expire_after=360, use_cache_dir=True)
     r = session.get("https://api.github.com/meta")
@@ -170,7 +170,7 @@ def get_type_for_path(path: str) -> str:
         return "pkg"
 
 
-def print_repos(entries, show_ci):
+def print_repos(entries, show_ci, output=None):
     for request_type in ["pkg", "db"]:
         type_requests = [e for e in entries if get_type_for_path(e.RequestPath) == request_type]
         table = []
@@ -185,11 +185,11 @@ def print_repos(entries, show_ci):
         headers = ["Repo", "Type", "CI", "% Requests", "Requests"]
         if not show_ci:
             headers.pop(2)
-        print()
-        print(tabulate(table, headers, stralign="right", numalign="right"))
+        print(file=output)
+        print(tabulate(table, headers, stralign="right", numalign="right"), file=output)
 
 
-def print_windows_major(clients, entries, show_ci):
+def print_windows_major(clients, entries, show_ci, output=None):
     per_request = {}
     for (edition, ci), count in Counter([(e.client_info.windows_edition, e.client_info.ci) for e in entries]).most_common():
         per_request[(edition, ci)] = count
@@ -205,11 +205,11 @@ def print_windows_major(clients, entries, show_ci):
     headers = ["Windows", "CI", "% Clients", "Clients", "% Requests", "Requests"]
     if not show_ci:
         headers.pop(1)
-    print()
-    print(tabulate(table, headers, stralign="right", numalign="right"))
+    print(file=output)
+    print(tabulate(table, headers, stralign="right", numalign="right"), file=output)
 
 
-def print_ci_systems(clients, entries):
+def print_ci_systems(clients, entries, output=None):
     per_request = {}
     for ci, count in Counter([e.client_info.ci for e in entries]).most_common():
         per_request[ci] = count
@@ -221,11 +221,11 @@ def print_ci_systems(clients, entries):
         line = [ci, f"{pcnt_clients:.2f}%", f"{count_clients}", f"{pcnt_req:.2f}%", f"{count_req}"]
         table.append(line)
     headers = ["CI", "% Clients", "Clients", "% Requests", "Requests"]
-    print()
-    print(tabulate(table, headers, stralign="right", numalign="right"))
+    print(file=output)
+    print(tabulate(table, headers, stralign="right", numalign="right"), file=output)
 
 
-def print_windows_version_details(clients, show_ci):
+def print_windows_version_details(clients, show_ci, output=None):
     table = []
     for (windows_version, build_number, ci), count in Counter(
             [(u.user_agent.windows_version, u.user_agent.build_number, u.ci) for u in clients]).most_common():
@@ -237,11 +237,11 @@ def print_windows_version_details(clients, show_ci):
     headers = ["Win Ver", "Build Number", "CI", "% Clients", "Clients"]
     if not show_ci:
         headers.pop(2)
-    print()
-    print(tabulate(table, headers, stralign="right", numalign="right"))
+    print(file=output)
+    print(tabulate(table, headers, stralign="right", numalign="right"), file=output)
 
 
-def print_pacman(clients, show_ci):
+def print_pacman(clients, show_ci, output=None):
     table = []
     for (version, ci), count in Counter([(u.pacman_version, u.ci) for u in clients]).most_common():
         pcnt = count / len(clients) * 100
@@ -252,11 +252,11 @@ def print_pacman(clients, show_ci):
     headers = ["Pacman Ver", "CI", "% Clients", "Clients"]
     if not show_ci:
         headers.pop(1)
-    print()
-    print(tabulate(table, headers, stralign="right", numalign="right"))
+    print(file=output)
+    print(tabulate(table, headers, stralign="right", numalign="right"), file=output)
 
 
-def print_system_arch(clients, show_ci):
+def print_system_arch(clients, show_ci, output=None):
     table = []
     counts = Counter((u.user_agent.cygwin_arch, u.user_agent.host_arch, u.ci) for u in clients)
     for (cygwin_arch, host_arch, ci), count in counts.most_common():
@@ -268,8 +268,8 @@ def print_system_arch(clients, show_ci):
     headers = ["Cygwin Arch", "Host Arch", "CI", "% Clients", "Clients"]
     if not show_ci:
         headers.pop(2)
-    print()
-    print(tabulate(table, headers, stralign="right", numalign="right"))
+    print(file=output)
+    print(tabulate(table, headers, stralign="right", numalign="right"), file=output)
 
 
 def datetime_fromisoformat(value: str) -> datetime:
@@ -279,90 +279,77 @@ def datetime_fromisoformat(value: str) -> datetime:
     return datetime.fromisoformat(value)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Summarize Traefik JSON access logs from a file or stdin."
-    )
-    parser.add_argument('infile', nargs='?', default='-', help='log file (default: stdin)')
-    parser.add_argument('--show-ci', action='store_true', help='show CI/cloud providers')
-    parser.add_argument('--skip-ci', action='store_true', help='skip CI/cloud IP ranges')
-    parser.add_argument('--only-ci', action='store_true', help='only CI/cloud IP ranges')
-    parser.add_argument('--show-summary', action='store_true', help='show only a CI/cloud summary')
-    args = parser.parse_args()
-
-    assert not (args.skip_ci and args.only_ci)
-
-    detect_ci = False
-
-    if args.show_summary:
-        assert not args.skip_ci
-        assert not args.only_ci
-        args.show_ci = True
-        detect_ci = True
-
-    if args.skip_ci or args.only_ci:
-        detect_ci = True
-
+def open_log(parser: argparse.ArgumentParser, path: str):
     try:
-        infile = nullcontext(sys.stdin) if args.infile == "-" else open(args.infile, encoding="utf-8")
+        return nullcontext(sys.stdin) if path == "-" else open(path, encoding="utf-8")
     except OSError as exc:
-        parser.error(f"can't open {args.infile!r}: {exc}")
+        parser.error(f"can't open {path!r}: {exc}")
 
+
+def read_entries(infile: TextIO) -> List[LogEntry]:
     entries: List[LogEntry] = []
     decoder = json.JSONDecoder()
-    with infile as h:
-        if detect_ci:
-            ci_networks = get_ci_networks()
-        for line in h:
-            if not line.startswith("{"):
+    for line in infile:
+        if not line.startswith("{"):
+            continue
+        decoded = decoder.decode(line)
+        if "RequestHost" not in decoded or "request_User-Agent" not in decoded:
+            continue
+        entry = LogEntry(
+            decoded["ClientHost"],
+            decoded["DownstreamStatus"],
+            decoded["RequestHost"],
+            decoded["RequestMethod"],
+            decoded["RequestPath"],
+            decoded["RequestProtocol"],
+            decoded["request_User-Agent"],
+            decoded["time"],
+            None,
+        )
+        if entry.RequestMethod != "GET":
+            continue
+        if entry.RequestHost == "repo.msys2.org":
+            if entry.DownstreamStatus not in [200, 206, 304]:
                 continue
-            decoded = decoder.decode(line)
-            if "RequestHost" not in decoded or "request_User-Agent" not in decoded:
+        elif entry.RequestHost == "mirror.msys2.org":
+            if entry.DownstreamStatus not in [302, 304]:
                 continue
-            entry = LogEntry(
-                decoded["ClientHost"],
-                decoded["DownstreamStatus"],
-                decoded["RequestHost"],
-                decoded["RequestMethod"],
-                decoded["RequestPath"],
-                decoded["RequestProtocol"],
-                decoded["request_User-Agent"],
-                decoded["time"],
-                None,
-            )
-            if entry.RequestMethod != "GET":
-                continue
-            if entry.RequestHost == "repo.msys2.org":
-                if entry.DownstreamStatus not in [200, 206, 304]:
-                    continue
-            elif entry.RequestHost == "mirror.msys2.org":
-                if entry.DownstreamStatus not in [302, 304]:
-                    continue
-            else:
-                continue
-            if not is_valid_user_agent(entry.UserAgent):
-                continue
-            entries.append(entry)
+        else:
+            continue
+        if not is_valid_user_agent(entry.UserAgent):
+            continue
+        entries.append(entry)
+    return entries
 
+
+def print_stats(
+    entries: List[LogEntry],
+    *,
+    ci_networks: Optional[dict[str, IPSet]] = None,
+    show_ci: bool = False,
+    skip_ci: bool = False,
+    only_ci: bool = False,
+    show_summary: bool = False,
+    output: Optional[TextIO] = None,
+) -> None:
     def user_key(entry):
         # only take the system part of the UA, so we don't count
         # a client twice if it upgrades during a job for example
         system_id = "".join(entry.UserAgent.split()[1:3])
         return system_id + entry.ClientHost
 
-    first = entries[0].time
-    last = entries[0].time
+    first = last = entries[0].time if entries else None
     grouped = {}
     for entry in entries:
-        if entry.time < first:
+        if first is None or entry.time < first:
             first = entry.time
-        if entry.time > last:
+        if last is None or entry.time > last:
             last = entry.time
         key = user_key(entry)
         grouped.setdefault(key, []).append(entry)
 
     ip_to_ci = {}
-    if detect_ci:
+    if ci_networks is not None:
         def get_ip_to_ci(ip_addr: str) -> str:
             ip = IPAddress(ip_addr)
             for name, ipset in ci_networks.items():
@@ -388,45 +375,104 @@ def main() -> None:
         for e in group_entries:
             e.client_info = client_info
 
-    if args.skip_ci:
+    if skip_ci:
         entries = [e for e in entries if not ip_to_ci.get(e.ClientHost, "")]
         clients = [c for c in clients if not c.ci]
 
-    if args.only_ci:
+    if only_ci:
         entries = [e for e in entries if ip_to_ci.get(e.ClientHost, "")]
         clients = [c for c in clients if c.ci]
 
     # Log info
-    diff = datetime_fromisoformat(last) - datetime_fromisoformat(first)
-    duration = (diff).total_seconds()
-    requests_per_second = len(entries) / duration
+    duration_text = "no matching requests"
+    request_rate = "n/a"
+    if first is not None and last is not None:
+        diff = datetime_fromisoformat(last) - datetime_fromisoformat(first)
+        duration = diff.total_seconds()
+        duration_text = f"from {first} to {last} ({diff})"
+        if duration:
+            request_rate = f"{len(entries) / duration:.2f}/s"
     print(tabulate([
-        ["Duration", f"from {first} to {last} ({diff})"],
-        ["Requests", f"{len(entries)} ({requests_per_second:.2f}/s)"],
+        ["Duration", duration_text],
+        ["Requests", f"{len(entries)} ({request_rate})"],
         ["Clients", f"{len(clients)} (clients are grouped by IP+WinVer+Arch)"],
-        ["Included", "CI only" if args.only_ci else "non-CI only" if args.skip_ci else "all"],
-    ]))
+        ["Included", "CI only" if only_ci else "non-CI only" if skip_ci else "all"],
+    ]), file=output)
 
     # Repos
-    if not args.show_summary:
-        print_repos(entries, args.show_ci)
+    if not show_summary:
+        print_repos(entries, show_ci, output)
 
     # CI Systems
-    if args.show_ci:
-        print_ci_systems(clients, entries)
+    if show_ci or show_summary:
+        print_ci_systems(clients, entries, output)
 
     # Windows versions
-    if not args.show_summary:
-        print_windows_major(clients, entries, args.show_ci)
+    if not show_summary:
+        print_windows_major(clients, entries, show_ci, output)
 
     # Windows versions detailed
-    if not args.show_summary:
-        print_windows_version_details(clients, args.show_ci)
+        print_windows_version_details(clients, show_ci, output)
 
     # Pacman
-    if not args.show_summary:
-        print_pacman(clients, args.show_ci)
+        print_pacman(clients, show_ci, output)
 
     # CPU Arch
-    if not args.show_summary:
-        print_system_arch(clients, args.show_ci)
+        print_system_arch(clients, show_ci, output)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Summarize Traefik JSON access logs from a file or stdin."
+    )
+    parser.add_argument('infile', nargs='?', default='-', help='log file (default: stdin)')
+    parser.add_argument('--show-ci', action='store_true', help='show CI/cloud providers')
+    parser.add_argument('--skip-ci', action='store_true', help='skip CI/cloud IP ranges')
+    parser.add_argument('--only-ci', action='store_true', help='only CI/cloud IP ranges')
+    parser.add_argument('--show-summary', action='store_true', help='show only a CI/cloud summary')
+    args = parser.parse_args()
+
+    assert not (args.skip_ci and args.only_ci)
+    if args.show_summary:
+        assert not args.skip_ci
+        assert not args.only_ci
+
+    with open_log(parser, args.infile) as infile:
+        ci_networks = get_ci_networks() if args.show_summary or args.skip_ci or args.only_ci else None
+        entries = read_entries(infile)
+    print_stats(
+        entries,
+        ci_networks=ci_networks,
+        show_ci=args.show_ci,
+        skip_ci=args.skip_ci,
+        only_ci=args.only_ci,
+        show_summary=args.show_summary,
+    )
+
+
+def report_main() -> None:
+    parser = argparse.ArgumentParser(description="Write a Markdown report from Traefik access logs.")
+    parser.add_argument("infile", help="log file (use - for stdin)")
+    parser.add_argument("-o", "--output", default="logs-report.md", help="output file (default: %(default)s)")
+    args = parser.parse_args()
+
+    with open_log(parser, args.infile) as infile:
+        entries = read_entries(infile)
+    ci_networks = get_ci_networks()
+
+    with open(args.output, "w", encoding="utf-8", newline="\n") as output:
+        def write_section(title: str, *, show_summary: bool = False, skip_ci: bool = False) -> None:
+            print(f"<details><summary>{title}</summary>\n\n```", file=output)
+            print_stats(
+                entries,
+                ci_networks=ci_networks if show_summary or skip_ci else None,
+                show_summary=show_summary,
+                skip_ci=skip_ci,
+                output=output,
+            )
+            print("```\n\n</details>", file=output)
+
+        print(datetime.now().date().isoformat(), file=output)
+        write_section("CI vs non-CI requests", show_summary=True)
+        write_section("All requests")
+        write_section("Without CI/cloud requests", skip_ci=True)

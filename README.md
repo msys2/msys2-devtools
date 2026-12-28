@@ -6,6 +6,7 @@ Repo server commands:
 
 * `msys2-dbssh`: Connect to the server and forward the gpg agent
 * `msys2-logstats`: Summarize Traefik JSON access logs from a file or stdin
+* `msys2-logstats-report`: Write a Markdown report from a Traefik access log
 * `msys2-repo-buildinfo`: Find packages by build-time dependencies, file contents, or DLL imports
 * `msys2-repo-prune`: Find old packages and remove them after confirmation
 * `msys2-repo-sigstats`: Summarize package signatures by signing key
