@@ -28,6 +28,7 @@ sigstats = [
 ]
 pypi-cache = ["packageurl-python>=0.17.0,<0.18"]
 srcinfo-cache = []
+update-installer = ["PyGithub>=2.11,<3"]
 all = [
     "cyclonedx-python-lib>=11.0.0,<12",
     "packageurl-python>=0.17.0,<0.18",
@@ -36,6 +37,7 @@ all = [
     "fastprogress>=1.0.3,<1.1",
     "requests-cache>=1.2.1,<2",
     "pefile>=2024.8.26",
+    "PyGithub>=2.11,<3",
 ]
 
 [project.scripts]
