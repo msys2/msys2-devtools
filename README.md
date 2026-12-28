@@ -5,6 +5,7 @@ Tools for MSYS2 package maintainers
 Repo server commands:
 
 * `msys2-dbssh`: Connect to the server and forward the gpg agent
+* `msys2-update-installer`: Publish an MSYS2 installer release
 
 On the repo server, set `MSYS2_REPO_ROOT` to the absolute path of the published
 repository. For example:
