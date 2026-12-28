@@ -71,5 +71,9 @@ ignore = ["E741"]
 # make ty see the decorated classes and mixins as alternatives.
 replace-imports-with-any = ["py_serializable"]
 
+# ty defaults to the minimum supported Python, but a 3.14+ environment
+# uses the standard library and doesn't install the backport.
+allowed-unresolved-imports = ["backports.zstd"]
+
 [tool.uv]
 exclude-newer = "7 days"
