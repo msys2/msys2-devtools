@@ -2,7 +2,11 @@
 
 set -e
 
-pub=/srv/msys2repo
+pub="${MSYS2_REPO_ROOT:?Set MSYS2_REPO_ROOT to the published repository directory}"
+if [[ "${pub}" != /* ]]; then
+    echo "MSYS2_REPO_ROOT must be an absolute path." >&2
+    exit 1
+fi
 
 if test -z "${1}"
 then

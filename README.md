@@ -6,6 +6,13 @@ Repo server commands:
 
 * `msys2-dbssh`: Connect to the server and forward the gpg agent
 
+On the repo server, set `MSYS2_REPO_ROOT` to the absolute path of the published
+repository. For example:
+
+```bash
+export MSYS2_REPO_ROOT=/srv/msys2repo
+```
+
 CI commands:
 
 * `msys2-srcinfo-cache`: Maintains srcinfo data for all packages in a git repo

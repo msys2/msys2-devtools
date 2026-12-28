@@ -2,10 +2,15 @@
 
 set -e
 
+pub="${MSYS2_REPO_ROOT:?Set MSYS2_REPO_ROOT to the published repository directory}"
+if [[ "${pub}" != /* ]]; then
+    echo "MSYS2_REPO_ROOT must be an absolute path." >&2
+    exit 1
+fi
+
 export ZSTD_CLEVEL=19
 export ZSTD_NBTHREADS="$(nproc)"
 
-pub=/srv/msys2repo
 staging=/home/repo/staging
 
 SIGNWITHKEY=()
