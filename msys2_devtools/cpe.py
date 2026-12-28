@@ -27,7 +27,7 @@ def parse_cpe22(cpe: str) -> tuple[CPEValue, CPEValue, CPEValue, CPEValue]:
             components.append(unquote(part))
     while len(components) < 4:
         components.append(CPEAny)
-    return tuple(components[:4])
+    return components[0], components[1], components[2], components[3]
 
 
 def parse_cpe23(cpe: str) -> tuple[CPEValue, CPEValue, CPEValue, CPEValue]:
@@ -74,7 +74,7 @@ def parse_cpe23(cpe: str) -> tuple[CPEValue, CPEValue, CPEValue, CPEValue]:
     components = split_and_unquote(cpe[8:])
     while len(components) < 4:
         components.append(CPEAny)
-    return tuple(components[:4])
+    return components[0], components[1], components[2], components[3]
 
 
 def parse_cpe(cpe: str) -> tuple[CPEValue, CPEValue, CPEValue, CPEValue]:
@@ -93,7 +93,7 @@ def build_cpe22(part: CPEValue, vendor: CPEValue, product: CPEValue, version: CP
 
     components = []
 
-    def add(v: CPEValue) -> str:
+    def add(v: CPEValue) -> None:
         if v == CPEAny:
             components.append("")
         elif v == CPENA:

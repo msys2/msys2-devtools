@@ -44,7 +44,9 @@ def test_zstd():
     with tarfile.TarFile.open(fileobj=fileobj, mode='r') as tar:
         assert len(tar.getnames()) == 1
         assert tar.getnames()[0] == "test.txt"
-        assert tar.extractfile("test.txt").read() == b"Hello world!"
+        extracted = tar.extractfile("test.txt")
+        assert extracted is not None
+        assert extracted.read() == b"Hello world!"
 
 
 def test_zstd_invalid():

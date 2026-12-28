@@ -65,7 +65,14 @@ def generate_components(value) -> list[Component]:
                 elif extra_key == "purl":
                     purl = PackageURL.from_string(extra_value)
                     if purl.version is None:
-                        purl = PackageURL(**{**purl.to_dict(), "version": pkgver})
+                        purl = PackageURL(
+                            type=purl.type,
+                            namespace=purl.namespace,
+                            name=purl.name,
+                            version=pkgver,
+                            qualifiers=purl.qualifiers,
+                            subpath=purl.subpath,
+                        )
                     purls.append(purl)
 
     for cpe in cpes:

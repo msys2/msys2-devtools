@@ -11,12 +11,19 @@ import gzip
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 
-from typing import List, Iterator, Tuple, Dict, Optional, Union, Collection, Sequence, Any
+from typing import List, Iterator, Tuple, Dict, Optional, Sequence, Any, TypedDict, NotRequired
 from .pkgbuild import get_extra_meta_for_pkgbuild
 from .pkgextra import extra_to_pkgextra_entry
 
 
-CacheEntry = Dict[str, Union[str, Collection[str]]]
+class CacheEntry(TypedDict):
+    repo: str
+    path: str
+    date: str
+    srcinfo: dict[str, str]
+    extra: NotRequired[dict[str, str | list[str]]]
+
+
 CacheTuple = Tuple[str, CacheEntry]
 Cache = Dict[str, CacheEntry]
 
@@ -135,7 +142,7 @@ def get_srcinfo_for_pkgbuild(msys2_root: str, args: Tuple[str, str]) -> Optional
 
         extra_meta = get_extra_meta_for_pkgbuild(msys2_root, pkgbuild_path)
 
-        meta = {"repo": repo, "path": relpath, "date": date, "srcinfo": srcinfos, "extra": extra_meta}
+        meta: CacheEntry = {"repo": repo, "path": relpath, "date": date, "srcinfo": srcinfos, "extra": extra_meta}
     except subprocess.CalledProcessError as e:
         print("ERROR: %s %s" % (pkgbuild_path, e.output.splitlines()))
         return None

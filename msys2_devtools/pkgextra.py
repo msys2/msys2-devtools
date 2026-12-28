@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Sequence, Collection
+from typing import Sequence, Collection, Mapping
 
 
 class PkgExtraEntry(BaseModel):
@@ -43,15 +43,15 @@ def convert_mapping(array: Sequence[str]) -> dict[str, list[str | None]]:
     return converted
 
 
-def extra_to_pkgextra_entry(data: dict[str, str | Collection[str]]) -> PkgExtraEntry:
+def extra_to_pkgextra_entry(data: Mapping[str, str | Collection[str]]) -> PkgExtraEntry:
     mappings = ["references"]
 
-    data = dict(data)
+    converted: dict[str, object] = dict(data)
     for key in mappings:
         if key in data:
             value = data[key]
             assert isinstance(value, list)
-            data[key] = convert_mapping(value)
+            converted[key] = convert_mapping(value)
 
-    entry = PkgExtraEntry.model_validate(data)
+    entry = PkgExtraEntry.model_validate(converted)
     return entry

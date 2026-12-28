@@ -1,4 +1,3 @@
-from typing import Collection, Dict, Union
 import json
 import subprocess
 import os
@@ -6,8 +5,7 @@ import os
 PKGBUILD2JSON = os.path.join(os.path.dirname(__file__), "pkgbuild2json.sh")
 
 
-def get_extra_meta_for_pkgbuild(msys2_root: str, pkgbuild_path: str) -> \
-        Dict[str, Union[str, Collection[str], Dict[str, Union[str, None]]]]:
+def get_extra_meta_for_pkgbuild(msys2_root: str, pkgbuild_path: str) -> dict[str, str | list[str]]:
     """Returns a dict with the MSYS2 specific metadata from the PKGBUILD file"""
 
     executable = os.path.join(msys2_root, 'usr', 'bin', 'bash.exe')

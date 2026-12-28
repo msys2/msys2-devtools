@@ -31,3 +31,6 @@ jobs:
     - name: Run ruff
       run: |
         uv run ruff check
+
+    - name: Run ty
+      run: uv run ty check --python-version ${{ matrix.python-version }}

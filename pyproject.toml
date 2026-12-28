@@ -51,6 +51,7 @@ dev = [
     "pytest>=8.0.0,<10",
     "ruff>=0.16.0,<0.17.0",
     "msys2-devtools[all]",
+    "ty>=1.5.0,<1.6.0",
 ]
 
 [build-system]
@@ -64,6 +65,11 @@ exclude = [".venv"]
 [tool.ruff.lint]
 select = ["E", "F"]
 ignore = ["E741"]
+
+[tool.ty.analysis]
+# CycloneDX's serialization decorators add mixins at runtime; their annotations
+# make ty see the decorated classes and mixins as alternatives.
+replace-imports-with-any = ["py_serializable"]
 
 [tool.uv]
 exclude-newer = "7 days"
