@@ -566,6 +566,9 @@ sigstats = [
 update-installer = [
     { name = "pygithub" },
 ]
+verify = [
+    { name = "fastprogress" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -582,6 +585,7 @@ requires-dist = [
     { name = "cyclonedx-python-lib", marker = "extra == 'sbom'", specifier = ">=11.0.0,<12" },
     { name = "fastprogress", marker = "extra == 'all'", specifier = ">=1.0.3,<1.1" },
     { name = "fastprogress", marker = "extra == 'sigstats'", specifier = ">=1.0.3,<1.1" },
+    { name = "fastprogress", marker = "extra == 'verify'", specifier = ">=1.0.3,<1.1" },
     { name = "netaddr", marker = "extra == 'all'", specifier = ">=1.0.0,<2" },
     { name = "netaddr", marker = "extra == 'logstats'", specifier = ">=1.0.0,<2" },
     { name = "packageurl-python", marker = "extra == 'all'", specifier = ">=0.17.0,<0.18" },
@@ -598,7 +602,7 @@ requires-dist = [
     { name = "requests-cache", marker = "extra == 'logstats'", specifier = ">=1.2.1,<2" },
     { name = "tabulate", specifier = ">=0.10.0,<0.11" },
 ]
-provides-extras = ["sbom", "logstats", "sigstats", "pypi-cache", "srcinfo-cache", "update-installer", "all"]
+provides-extras = ["sbom", "logstats", "sigstats", "verify", "pypi-cache", "srcinfo-cache", "update-installer", "all"]
 
 [package.metadata.requires-dev]
 dev = [

@@ -26,6 +26,7 @@ sigstats = [
     "pgpdump>=1.5,<2",
     "fastprogress>=1.0.3,<1.1",
 ]
+verify = ["fastprogress>=1.0.3,<1.1"]
 pypi-cache = ["packageurl-python>=0.17.0,<0.18"]
 srcinfo-cache = []
 update-installer = ["PyGithub>=2.11,<3"]
@@ -47,6 +48,7 @@ msys2-sbom = "msys2_devtools.sbom:run"
 msys2-update-installer = "msys2_devtools.update_installer:main"
 msys2-repo-prune = "msys2_devtools.repo_prune:main"
 msys2-repo-sigstats = "msys2_devtools.repo_sigstats:main"
+msys2-repo-verify = "msys2_devtools.repo_verify:main"
 
 [dependency-groups]
 dev = [
