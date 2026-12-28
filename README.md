@@ -6,6 +6,7 @@ Repo server commands:
 
 * `msys2-dbssh`: Connect to the server and forward the gpg agent
 * `msys2-update-installer`: Publish an MSYS2 installer release
+* `msys2-repo-prune`: Find old packages and remove them after confirmation
 
 On the repo server, set `MSYS2_REPO_ROOT` to the absolute path of the published
 repository. For example:
