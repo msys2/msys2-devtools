@@ -46,6 +46,7 @@ msys2-pypi-cache = "msys2_devtools.pypi_cache:run"
 msys2-sbom = "msys2_devtools.sbom:run"
 msys2-update-installer = "msys2_devtools.update_installer:main"
 msys2-repo-prune = "msys2_devtools.repo_prune:main"
+msys2-repo-sigstats = "msys2_devtools.repo_sigstats:main"
 
 [dependency-groups]
 dev = [
