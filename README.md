@@ -5,9 +5,9 @@ Tools for MSYS2 package maintainers
 Repo server commands:
 
 * `msys2-dbssh`: Connect to the server and forward the gpg agent
-* `msys2-update-installer`: Publish an MSYS2 installer release
 * `msys2-repo-prune`: Find old packages and remove them after confirmation
 * `msys2-repo-sigstats`: Summarize package signatures by signing key
+* `msys2-repo-update-installer`: Publish an MSYS2 installer release
 * `msys2-repo-verify`: Verify repository signatures and archive integrity
 
 On the repo server, set `MSYS2_REPO_ROOT` to the absolute path of the published
