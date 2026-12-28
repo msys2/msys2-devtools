@@ -1,6 +1,5 @@
 import argparse
 import hashlib
-import os
 import re
 import time
 from pathlib import Path
@@ -8,6 +7,8 @@ from tempfile import TemporaryDirectory
 
 import requests
 from github import Github
+
+from msys2_devtools.utils import get_repo_root
 
 
 REPOSITORY = "msys2/msys2-installer"
@@ -92,8 +93,8 @@ def main():
     if args.release is not None and not RELEASE_TAG.fullmatch(args.release):
         parser.error("release must be a date in YYYY-MM-DD format")
 
-    root = Path(os.environ.get("MSYS2_REPO_ROOT", ""))
-    if not root.is_absolute():
+    root = get_repo_root()
+    if root is None:
         parser.error("set MSYS2_REPO_ROOT to the absolute path of the published repository")
 
     with Github() as github:

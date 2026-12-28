@@ -5,6 +5,7 @@ import argparse
 from datetime import datetime, timedelta
 
 from msys2_devtools.exttarfile import tarfile
+from msys2_devtools.utils import get_repo_root
 
 
 def get_db_references(db_path):
@@ -181,14 +182,23 @@ def get_files_to_prune(target_dir, time_delta):
 def main():
     parser = argparse.ArgumentParser(
         description="List old packages to prune", allow_abbrev=False)
-    parser.add_argument("root", help="repository directory, or a parent directory to also prune shared sources")
+    parser.add_argument(
+        "root", nargs="?",
+        help="repository directory, or a parent directory to also prune shared sources (default: MSYS2_REPO_ROOT)",
+    )
     parser.add_argument("--days", default=365 * 1.75, type=int,
                         help="days after which a package can be pruned")
 
     args = parser.parse_args()
+    root = args.root
+    if root is None:
+        root = get_repo_root()
+        if root is None:
+            parser.error("specify root or set MSYS2_REPO_ROOT")
+
     log(f"Pruning unused files older than {args.days} days")
     time_delta = timedelta(days=args.days)
-    paths = get_files_to_prune(args.root, time_delta)
+    paths = get_files_to_prune(root, time_delta)
     log(f"Found {len(paths)} files to prune")
 
     size = 0

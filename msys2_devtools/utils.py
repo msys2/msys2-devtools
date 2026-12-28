@@ -1,5 +1,21 @@
+import os
+from pathlib import Path
 from typing import Any
 from itertools import zip_longest
+
+
+def get_repo_root() -> Path | None:
+    """Read and validate MSYS2_REPO_ROOT."""
+    value = os.environ.get("MSYS2_REPO_ROOT")
+    if not value:
+        return None
+
+    root = Path(value)
+    if not root.is_absolute():
+        raise Exception(f"Expected an absolute path: {root}")
+    if not root.is_dir():
+        raise Exception(f"Not an existing directory: {root}")
+    return root
 
 
 def vercmp(v1: str, v2: str) -> int:
