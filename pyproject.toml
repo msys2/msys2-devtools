@@ -44,6 +44,7 @@ all = [
 msys2-srcinfo-cache = "msys2_devtools.srcinfo_cache:run"
 msys2-pypi-cache = "msys2_devtools.pypi_cache:run"
 msys2-sbom = "msys2_devtools.sbom:run"
+msys2-update-installer = "msys2_devtools.update_installer:main"
 
 [dependency-groups]
 dev = [
