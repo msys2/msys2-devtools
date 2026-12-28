@@ -548,6 +548,10 @@ all = [
     { name = "pygithub" },
     { name = "requests-cache" },
 ]
+buildinfo = [
+    { name = "fastprogress" },
+    { name = "pefile" },
+]
 logstats = [
     { name = "netaddr" },
     { name = "requests-cache" },
@@ -584,6 +588,7 @@ requires-dist = [
     { name = "cyclonedx-python-lib", marker = "extra == 'all'", specifier = ">=11.0.0,<12" },
     { name = "cyclonedx-python-lib", marker = "extra == 'sbom'", specifier = ">=11.0.0,<12" },
     { name = "fastprogress", marker = "extra == 'all'", specifier = ">=1.0.3,<1.1" },
+    { name = "fastprogress", marker = "extra == 'buildinfo'", specifier = ">=1.0.3,<1.1" },
     { name = "fastprogress", marker = "extra == 'sigstats'", specifier = ">=1.0.3,<1.1" },
     { name = "fastprogress", marker = "extra == 'verify'", specifier = ">=1.0.3,<1.1" },
     { name = "netaddr", marker = "extra == 'all'", specifier = ">=1.0.0,<2" },
@@ -592,6 +597,7 @@ requires-dist = [
     { name = "packageurl-python", marker = "extra == 'pypi-cache'", specifier = ">=0.17.0,<0.18" },
     { name = "packageurl-python", marker = "extra == 'sbom'", specifier = ">=0.17.0,<0.18" },
     { name = "pefile", marker = "extra == 'all'", specifier = ">=2024.8.26" },
+    { name = "pefile", marker = "extra == 'buildinfo'", specifier = ">=2024.8.26" },
     { name = "pgpdump", marker = "extra == 'all'", specifier = ">=1.5,<2" },
     { name = "pgpdump", marker = "extra == 'sigstats'", specifier = ">=1.5,<2" },
     { name = "pydantic", specifier = ">=2.0,<3" },
@@ -602,7 +608,7 @@ requires-dist = [
     { name = "requests-cache", marker = "extra == 'logstats'", specifier = ">=1.2.1,<2" },
     { name = "tabulate", specifier = ">=0.10.0,<0.11" },
 ]
-provides-extras = ["sbom", "logstats", "sigstats", "verify", "pypi-cache", "srcinfo-cache", "update-installer", "all"]
+provides-extras = ["sbom", "logstats", "sigstats", "verify", "buildinfo", "pypi-cache", "srcinfo-cache", "update-installer", "all"]
 
 [package.metadata.requires-dev]
 dev = [
