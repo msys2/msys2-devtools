@@ -44,6 +44,7 @@ all = [
 
 [project.scripts]
 msys2-lint = "msys2_devtools.cmd_lint:run"
+msys2-logstats = "msys2_devtools.logstats:main"
 msys2-srcinfo-cache = "msys2_devtools.srcinfo_cache:run"
 msys2-pypi-cache = "msys2_devtools.pypi_cache:run"
 msys2-sbom = "msys2_devtools.sbom:run"
