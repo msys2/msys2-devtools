@@ -108,7 +108,11 @@ def get_signature_paths(root_path: str | Path, include_all: bool) -> list[str]:
             for info in tar.getmembers():
                 file_name = info.name.rsplit("/", 1)[-1]
                 if file_name == "desc":
-                    infodata = tar.extractfile(info).read().decode()
+                    infofile = tar.extractfile(info)
+                    if infofile is None:
+                        raise ValueError(f"{db_path}: {info.name} is not a readable file")
+                    with infofile:
+                        infodata = infofile.read().decode()
                     lines = infodata.splitlines()
                     filename = lines[lines.index("%FILENAME%") + 1]
                     paths.add(os.path.join(os.path.dirname(db_path), filename + ".sig"))

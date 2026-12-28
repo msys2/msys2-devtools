@@ -18,7 +18,11 @@ def get_db_references(db_path):
         for info in tar.getmembers():
             file_name = info.name.rsplit("/", 1)[-1]
             if file_name == "desc":
-                infodata = tar.extractfile(info).read().decode()
+                infofile = tar.extractfile(info)
+                if infofile is None:
+                    raise ValueError(f"{db_path}: {info.name} is not a readable file")
+                with infofile:
+                    infodata = infofile.read().decode()
                 lines = infodata.splitlines()
 
                 def get_value(key, default=None):
