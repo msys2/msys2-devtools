@@ -64,7 +64,7 @@ def remove_database_entries(database: Path, packages: list[str], key: str) -> No
             "ZSTD_CLEVEL": "19",
             "ZSTD_NBTHREADS": str(os.cpu_count() or 1),
         }
-        subprocess.run(["repo-remove", "-s", "-v", "--key", key, "--", str(database), *packages], check=True, env=env)
+        subprocess.run(["repo-remove", "-s", "-v", "--key", key, str(database), *packages], check=True, env=env)
 
 
 def remove_packages(root: Path, repo: str, packages: list[str]) -> None:
