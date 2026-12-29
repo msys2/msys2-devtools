@@ -60,11 +60,12 @@ def remove_database_entries(database: Path, packages: list[str], key: str) -> No
     with TemporaryDirectory(prefix="repo-remove-scratch-", dir=get_temp_dir_for_root(database.parent)) as scratch:
         env = {
             **os.environ,
+            "GPGKEY": key,
             "TMPDIR": scratch,
             "ZSTD_CLEVEL": "19",
             "ZSTD_NBTHREADS": str(os.cpu_count() or 1),
         }
-        subprocess.run(["repo-remove", "-s", "-v", "--key", key, str(database), *packages], check=True, env=env)
+        subprocess.run(["repo-remove", "-s", "-v", str(database), *packages], check=True, env=env)
 
 
 def remove_packages(root: Path, repo: str, packages: list[str]) -> None:
