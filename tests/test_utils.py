@@ -1,4 +1,31 @@
-from msys2_devtools.utils import vercmp
+import tempfile
+from pathlib import Path
+
+import pytest
+
+from msys2_devtools.utils import get_gpg_key, get_temp_dir_for_root, vercmp
+
+
+def test_get_temp_dir_for_root_uses_system_default_or_override(tmp_path, monkeypatch):
+    monkeypatch.delenv("MSYS2_REPO_TMPDIR", raising=False)
+    system_temp = Path(tempfile.gettempdir())
+    assert get_temp_dir_for_root(system_temp) == system_temp
+
+    monkeypatch.setenv("MSYS2_REPO_TMPDIR", str(tmp_path))
+    assert get_temp_dir_for_root(tmp_path) == tmp_path
+
+
+def test_get_gpg_key_requires_nonempty_key(monkeypatch):
+    monkeypatch.delenv("GPGKEY", raising=False)
+    with pytest.raises(ValueError, match="GPGKEY"):
+        get_gpg_key()
+
+    monkeypatch.setenv("GPGKEY", "")
+    with pytest.raises(ValueError, match="GPGKEY"):
+        get_gpg_key()
+
+    monkeypatch.setenv("GPGKEY", "123AB")
+    assert get_gpg_key() == "123AB"
 
 
 def test_vercmp():

@@ -1,7 +1,9 @@
 import os
+import time
 from pathlib import Path
 from typing import Any
 from itertools import zip_longest
+from tempfile import gettempdir
 
 
 def get_repo_root() -> Path | None:
@@ -16,6 +18,32 @@ def get_repo_root() -> Path | None:
     if not root.is_dir():
         raise Exception(f"Not an existing directory: {root}")
     return root
+
+
+def require_repo_root() -> Path:
+    root = get_repo_root()
+    if root is None:
+        raise ValueError("Set MSYS2_REPO_ROOT to the absolute path of the published repository")
+    return root
+
+
+def get_temp_dir_for_root(root: Path) -> Path:
+    """Return the configured or system temp directory on the same filesystem as root."""
+    temp_dir = Path(os.environ.get("MSYS2_REPO_TMPDIR") or gettempdir()).absolute()
+    if temp_dir.stat().st_dev != root.stat().st_dev:
+        raise ValueError(f"Set MSYS2_REPO_TMPDIR to a directory on the same filesystem as {root}")
+    return temp_dir
+
+
+def get_gpg_key() -> str:
+    key = os.environ.get("GPGKEY")
+    if not key:
+        raise ValueError("Set GPGKEY to the repository signing key")
+    return key
+
+
+def write_lastupdate(root: Path) -> None:
+    (root / "lastupdate").write_text(f"{int(time.time())}\n", encoding="ascii")
 
 
 def vercmp(v1: str, v2: str) -> int:

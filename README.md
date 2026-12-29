@@ -9,6 +9,8 @@ Repo server commands:
 * `msys2-logstats-report`: Write a Markdown report from a Traefik access log
 * `msys2-repo-buildinfo`: Find packages by build-time dependencies, file contents, or DLL imports
 * `msys2-repo-prune`: Find old packages and remove them after confirmation
+* `msys2-repo-remove REPO PACKAGE...`: Remove package entries from a repository database
+* `msys2-repo-remove-pending`: Review and apply pending package removals from packages.msys2.org
 * `msys2-repo-sigstats`: Summarize package signatures by signing key
 * `msys2-repo-update-installer`: Publish an MSYS2 installer release
 * `msys2-repo-verify`: Verify repository signatures and archive integrity
