@@ -1,7 +1,0 @@
-#!/usr/bin/env python3
-
-from msys2_devtools.repo_sigstats import main
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
