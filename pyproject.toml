@@ -54,6 +54,7 @@ msys2-repo-prune = "msys2_devtools.repo_prune:main"
 msys2-repo-remove = "msys2_devtools.repo_remove:main"
 msys2-repo-remove-pending = "msys2_devtools.repo_remove:pending_main"
 msys2-repo-sigstats = "msys2_devtools.repo_sigstats:main"
+msys2-repo-ssh = "msys2_devtools.repo_ssh:main"
 msys2-repo-update-installer = "msys2_devtools.update_installer:main"
 msys2-repo-verify = "msys2_devtools.repo_verify:main"
 

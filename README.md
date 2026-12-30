@@ -4,7 +4,6 @@ Tools for MSYS2 package maintainers
 
 Repo server commands:
 
-* `msys2-dbssh`: Connect to the server and forward the gpg agent
 * `msys2-logstats`: Summarize Traefik JSON access logs from a file or stdin
 * `msys2-logstats-report`: Write a Markdown report from a Traefik access log
 * `msys2-repo-buildinfo`: Find packages by build-time dependencies, file contents, or DLL imports
@@ -12,6 +11,7 @@ Repo server commands:
 * `msys2-repo-remove REPO PACKAGE...`: Remove package entries from a repository database
 * `msys2-repo-remove-pending`: Review and apply pending package removals from packages.msys2.org
 * `msys2-repo-sigstats`: Summarize package signatures by signing key
+* `msys2-repo-ssh [COMMAND]`: Connect to the server and forward the GPG agent
 * `msys2-repo-update-installer`: Publish an MSYS2 installer release
 * `msys2-repo-verify`: Verify repository signatures and archive integrity
 
@@ -30,7 +30,11 @@ CI commands:
 
 Installation:
 
-For every CLI command there exists a Python package extra with the same name:
+Install `msys2-repo-ssh` with `pip install msys2-devtools`. It runs on the
+maintainer's machine and requires a POSIX environment, OpenSSH (`ssh`), and GnuPG (`gpgconf`).
+Pass a remote command as one shell string, for example `msys2-repo-ssh 'printf hello'`.
+
+Install optional command dependencies using package extras, for example:
 
 * `pip install msys2-devtools[sbom]`
 
