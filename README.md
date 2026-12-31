@@ -6,6 +6,7 @@ Repo server commands:
 
 * `msys2-logstats`: Summarize Traefik JSON access logs from a file or stdin
 * `msys2-logstats-report`: Write a Markdown report from a Traefik access log
+* `msys2-repo-add STAGING`: Sign and publish staged packages and sources
 * `msys2-repo-buildinfo`: Find packages by build-time dependencies, file contents, or DLL imports
 * `msys2-repo-prune`: Find old packages and remove them after confirmation
 * `msys2-repo-remove REPO PACKAGE...`: Remove package entries from a repository database

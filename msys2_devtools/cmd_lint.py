@@ -6,6 +6,7 @@ import gzip
 import json
 
 from .db import parse_repo
+from .repo_common import MSYS_PATHS
 from .srcinfo import parse_srcinfo
 
 
@@ -53,7 +54,7 @@ def check_pycache_missing(repo):
 
 def lint_repos(args):
     REPO_URLS = [
-        "https://repo.msys2.org/msys/x86_64/msys.files.tar.zst",
+        *(f"https://repo.msys2.org/{path}/msys.files.tar.zst" for path in MSYS_PATHS),
         "https://repo.msys2.org/mingw/clang32/clang32.files.tar.zst",
         "https://repo.msys2.org/mingw/clang64/clang64.files.tar.zst",
         "https://repo.msys2.org/mingw/ucrt64/ucrt64.files.tar.zst",
